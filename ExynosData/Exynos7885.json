@@ -24,7 +24,7 @@
 
     "u-boot.bin": {
       "start": 399360,
-      "length": 856064
+      "length": "auto"
     }
   }
 }
