@@ -72,6 +72,7 @@ https://github.com/user-attachments/assets/78ca9dda-04c2-45d3-ad47-5a713086e33e
 | Name       	   | Codename   | Tested Firmware | Tested by                                   | State |
 |:-----------	   |:-----------|:---------------:|:--------------------------------------------|:-----:|
 | Galaxy A8 (2018) | jackpotlte | `A530FXXULCUK6` | [kdetechy-mp4](https://github.com/kdetechy-mp4) |✅  |
+| Galaxy A7 (2018) | a7y18lte   | `A750FXXU5CVG1` | [eyge102](https://github.com/eyge102) | ✅ |
 
 ### Exynos 7580 Devices
 

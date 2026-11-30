@@ -201,6 +201,24 @@ def legacy_soc_detection():
 
         return f"{matches[0].decode('utf-8').title()}"
 
+def resolve_split_length(sboot, start, length):
+    if length != "auto":
+        return length
+
+    sboot.seek(start)
+    remaining = sboot.read()
+    marker = b"VERSION_-+L0\x00\x00\x00\x00"
+    marker_offset = remaining.rfind(marker)
+
+    if marker_offset == -1:
+        raise ValueError("Failed to auto-detect bootloader split length from sboot.bin!")
+
+    detected_length = marker_offset + 0x120
+    if detected_length > len(remaining):
+        raise ValueError("Auto-detected bootloader split length exceeds sboot.bin size!")
+
+    return detected_length
+
 def display_and_verify_device_info(device):
     global EXYNOS_DATA
 
@@ -310,10 +328,12 @@ def main():
     with open("output/sboot.bin", "rb") as sboot:
         for img_name, split_params in EXYNOS_DATA["bootloader_splits"].items():
             try:
-                logger.debug(f"Sending file part {img_name} (0x{split_params["start"]:X} - 0x{split_params["start"] + split_params["length"]:X})...")
+                start = split_params["start"]
+                length = resolve_split_length(sboot, start, split_params["length"])
+                logger.debug(f"Sending file part {img_name} (0x{start:X} - 0x{start + length:X})...")
 
-                sboot.seek(split_params["start"])
-                sboot_section = load_file(sboot.read(split_params["length"]))
+                sboot.seek(start)
+                sboot_section = load_file(sboot.read(length))
 
                 if sboot_section is None:
                     logger.critical(f"Failed to load {img_name}")
