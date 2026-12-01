@@ -1,0 +1,25 @@
+{
+    "response_support": false,
+    "files_to_send": [],
+    "bootloader_splits": {
+        "fwbl1.bin": {
+            "start": 0,
+            "length": 8192
+        },
+
+        "bl31.bin": {
+            "start": 8192,
+            "length": 135168
+        },
+
+        "bl2.bin": {
+            "start": 143360,
+            "length": 122880
+        },
+
+        "u-boot.bin": {
+            "start": 348160,
+            "length": 856064
+        }
+    }
+}
