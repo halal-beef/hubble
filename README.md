@@ -86,6 +86,13 @@ https://github.com/user-attachments/assets/78ca9dda-04c2-45d3-ad47-5a713086e33e
 |:-----------------|:-----------|:---------------:|:------------------------------------------------|:-----:|
 | Galaxy A5 (2016) | a5xelte    | `A510FXXS8CTI7` | [Daniel224455](https://github.com/Daniel224455) | ✅    |
 
+### Exynos 7570 Devices
+
+| Name             | Codename   | Tested Firmware | Tested by                                       | State |
+|:-----------------|:-----------|:---------------:|:------------------------------------------------|:-----:|
+| Galaxy J4 (2018) | j4lte      | `J400FPUS9CVB1` | [predefine](https://github.com/predefine)       | ✅    |
+
+
 ## Credits
 
 Thanks to these people:
