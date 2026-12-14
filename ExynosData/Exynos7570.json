@@ -1,0 +1,22 @@
+{
+    "response_support": false,
+    "files_to_send": [],
+    "bootloader_splits": {
+        "bl1.bin": {
+            "start": 0,
+            "length": 8192
+        },
+        "epbl.bin": {
+            "start": 8192,
+            "length": 122880
+        },
+        "bl2.bin": {
+            "start": 131072,
+            "length": 65536
+        },
+        "u-boot.bin": {
+            "start": 221184,
+            "length": 856064
+        }
+    }
+}
