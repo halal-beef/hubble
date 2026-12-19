@@ -99,6 +99,39 @@ def print_crash_info(crash_str):
     logger.critical(f"Status Registers: {status_reg0}, {status_reg1}")
 
 
+def claim_device(device):
+    if os.name != "nt":
+        try:
+            if device.is_kernel_driver_active(0):
+                device.detach_kernel_driver(0)
+        except usb.core.USBError:
+            pass
+
+    usb.util.claim_interface(device, 0)
+
+def reconnect_device(old_device):
+    old_addr = getattr(old_device, "address", None)
+    try:
+        usb.util.dispose_resources(old_device)
+    except Exception:
+        pass
+
+    logger.warning("USB re-enumeration detected, waiting for device...")
+    usb_backend = None
+    if os.name == "nt":
+        usb_backend = usb.backend.libusb1.get_backend(find_library=lambda x: libusb.dll._name)
+
+    for _ in range(30):
+        dev = usb.core.find(idVendor=0x04e8, idProduct=0x1234, backend=usb_backend)
+        if dev is None or (old_addr is not None and dev.address != old_addr):
+            break
+        sleep(0.1)
+
+    new_device = find_device()
+    claim_device(new_device)
+    logger.warning("Reconnected to device.")
+    return new_device
+
 def send_part_to_device(device, file, filename):
     file_size = len(file)
 
@@ -107,7 +140,12 @@ def send_part_to_device(device, file, filename):
     write_header(file, file_size)
     append_checksum(file)
 
-    ret = device.write(2, file, timeout=50000)
+    try:
+        ret = device.write(2, file, timeout=50000)
+    except usb.core.USBError as e:
+        logger.warning(f"USB write interrupted ({e}), attempting reconnect...")
+        device = reconnect_device(device)
+        ret = device.write(2, file, timeout=50000)
 
     if EXYNOS_DATA["response_support"] == True and verbose == True:
         while True:
@@ -148,6 +186,7 @@ def send_part_to_device(device, file, filename):
         sys.exit(-1)
 
     print()
+    return device
 
 def extract_bl_tar(path):
     output_dir = "./output/"
@@ -319,15 +358,14 @@ def main():
     logger.warning(f"Starting USB booting...")
     print()
 
-    if os.name != "nt":
-        if device.is_kernel_driver_active(0):
-            device.detach_kernel_driver(0)
-
-    usb.util.claim_interface(device, 0)
+    claim_device(device)
 
     with open("output/sboot.bin", "rb") as sboot:
         for img_name, split_params in EXYNOS_DATA["bootloader_splits"].items():
             try:
+                if split_params.get("reconnect", False):
+                    device = reconnect_device(device)
+
                 start = split_params["start"]
                 length = resolve_split_length(sboot, start, split_params["length"])
                 logger.debug(f"Sending file part {img_name} (0x{start:X} - 0x{start + length:X})...")
@@ -339,7 +377,7 @@ def main():
                     logger.critical(f"Failed to load {img_name}")
                     sys.exit(-1)
 
-                send_part_to_device(device, sboot_section, img_name)
+                device = send_part_to_device(device, sboot_section, img_name)
             except Exception as e:
                 logger.critical(f"Error when trying to process sboot.bin! ({e})")
                 sys.exit(-1)
@@ -356,7 +394,7 @@ def main():
             sys.exit(-1)
 
         try:
-            send_part_to_device(device, file_data, file_to_send)
+            device = send_part_to_device(device, file_data, file_to_send)
         except:
             pass
 

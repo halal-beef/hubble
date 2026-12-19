@@ -67,6 +67,12 @@ https://github.com/user-attachments/assets/78ca9dda-04c2-45d3-ad47-5a713086e33e
 |:-----------|:-----------|:---------------:|:--------------------------------------------|:-----:|
 | Galaxy A51 | a51        | `A515FXXU8HWK1` | [AlexFurina](https://github.com/AlexFurina) |✅     |
 
+### Exynos 8890 Devices
+
+| Name           | Codename | Tested Firmware | Tested by                             | State |
+|:---------------|:---------|:---------------:|:--------------------------------------|:-----:|
+| Galaxy S7 Edge | hero2lte | `G935FXXU8EVG6` | [gokayly](https://github.com/gokayly) | ✅    |
+
 ### Exynos 7885 Devices
 
 | Name       	   | Codename   | Tested Firmware | Tested by                                   | State |
